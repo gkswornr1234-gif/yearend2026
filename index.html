@@ -9,22 +9,30 @@ h1{font-family:Arial,sans-serif;letter-spacing:.005em;font-size:clamp(34px,8.1vw
 .reward{padding:14px 7px;background:#161942}.reward small{margin:12px 0 3px}.reward .row{margin:8px 0;font-size:clamp(20px,2vw,30px)}.many .reward .row{font-size:22px;gap:10px 20px}.many .reward:first-child{flex:2}.reward b{font-size:19px;line-height:1.35}details .present{width:66px}#action{margin-top:12px}#rail{margin-top:12px}section:has(#rail){max-width:1160px;padding:16px}#board:has(#rail) .label{margin:0}
 @media(max-width:850px){.rewards{grid-template-columns:1fr 1fr}.many{grid-template-columns:1fr}.reward b{font-size:16px}.card h3{font-size:17px}.present{max-width:100%}}
 @media(max-height:800px) and (min-width:850px){main{padding:15px 0}section{margin:12px auto;padding:16px}#rail svg{height:42vh!important}h2{font-size:38px}.present{width:115px}.rewards{margin:12px auto}}
-#checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:6px;margin:12px 0}#checks label{display:flex;align-items:center;gap:6px;background:#303764;padding:10px 6px;margin:0;cursor:pointer;border-radius:7px;font-size:16px}#checks input{width:18px;height:18px;flex:none;accent-color:#77ebd6}#checks label:has(:not(:checked)){opacity:.5;text-decoration:line-through}#tally{color:#ffdf64}#listfile{font-size:14px}</style>
+#checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:6px;margin:12px 0}#checks label{display:flex;align-items:center;gap:6px;background:#303764;padding:10px 6px;margin:0;cursor:pointer;border-radius:7px;font-size:16px}#checks input{width:18px;height:18px;flex:none;accent-color:#77ebd6}#checks label:has(:not(:checked)){opacity:.5;text-decoration:line-through}#tally{color:#ffdf64}#listfile{font-size:14px}@media(min-width:851px){.deck{grid-template-columns:repeat(5,1fr);gap:12px}.card h3{font-size:clamp(17px,1.63vw,24px)}.card{padding-inline:4px}.sub{font-size:14px}}
+@media(max-width:850px){.card:last-child{grid-column:1/-1}.card:last-child .art{height:78px}}
+#board:has(.arena){max-width:1160px;padding:12px;margin:12px auto;background:#131638}.arena{display:grid;grid-template-columns:minmax(0,1fr) 225px;align-items:center;gap:12px}
+#marbles{width:100%;height:auto;position:static;z-index:auto;aspect-ratio:5/3;border-radius:12px;outline:1px solid #534f96}
+#pinInfo{color:#ffdc51;font-size:17px}.arena h3{font-size:21px;margin:9px 0}#podium div{background:#212651;margin:4px 0;display:flex;align-items:center;gap:15px;border-radius:6px;padding:6px;font-size:18px}#podium b{color:#ffe780;width:24px}#controls button{min-width:0;padding:10px 14px;margin:4px;width:94%}
+@media(max-width:850px){.arena{display:block}#pinInfo{margin-top:14px}#podium{display:grid;grid-template-columns:repeat(2,1fr);gap:3px}#podium div{gap:3px;font-size:15px}#controls button{width:auto}}
+@media(max-height:820px) and (min-width:851px){main:has(.arena){padding-top:6px}main:has(.arena) h2{font-size:30px}main:has(.arena) .label{margin:0}#board:has(.arena){max-width:min(1160px,calc(158vh - 125px))}main:has(.arena) footer{margin-top:4px}}
+</style>
 <canvas id=sky></canvas><header><button class=brand onclick="home()"><svg width="44" height="32" viewBox="0 0 22 16" shape-rendering="crispEdges"><path fill="#ffe35e" d="M3 2H19V4H21V8H22V15H17V13H15V11H7V13H5V15H0V8H1V4H3Z"/><path fill="#171736" d="M5 4H7V6H9V8H7V10H5V8H3V6H5Z"/><path fill="#ed5675" d="M13 7h3v3h-3zM17 4h3v3h-3z"/></svg>교보문고 e커머스영업팀</button><div class=row><button onclick="setup()">⚙ 진행 설정</button><button onclick="awards()">🏆 당첨 현황</button><button id=sound onclick="s.audio=!s.audio;save();tone(700)" title="효과음"></button><button title="전체 화면" onclick="full()"><svg width=20 height=20 viewBox="0 0 20 20" stroke="white" stroke-width="2" fill="none"><path d="M1 7V1H7M13 1H19V7M19 13V19H13M7 19H1V13"/></svg></button></div></header>
 <main id=app></main><canvas id=fx></canvas><dialog id=pop></dialog>
 <script>
 const $=id=>document.getElementById(id),app=$('app'),pop=$('pop'),key='kyoboLuckyDraw26',esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-const names=['10초의 기적','운명의 사다리 타기','취향을 맞혀라','팀장님을 이겨라'],colors=['#71e5d3','#80c4ff','#c2a6ff','#ff986f'],slots=[[1,2,5,6],[3,7,10,11,12,13,14,15,16,17,18,19],[0,4],[8,9]],items=['문어 괄사','골드바 스트레스볼','빅엔터 스트레스 해소 펀치 대형 엔터키','핸드크림','핫팩','신세계 상품권 3만 원','올리브영 상품권 2만 원','조기퇴근권'],prizes=[5,2,1,3,6,0,0,3,7,7,3,3,3,3,3,3,3,3,4,4]
+const names=['10초의 기적','운명의 사다리 타기','핀볼 랜덤 뽑기','취향을 맞혀라','팀장님을 이겨라'],colors=['#71e5d3','#80c4ff','#ffe077','#c2a6ff','#ff986f'],slots=[[1,2,5,6],[3,7,10,11,12,13],[14,15,16,17,18,19],[0,4],[8,9]],items=['문어 괄사','골드바 스트레스볼','빅엔터 스트레스 해소 펀치 대형 엔터키','핸드크림','핫팩','신세계 상품권 3만 원','올리브영 상품권 2만 원','조기퇴근권'],prizes=[5,2,1,3,6,0,0,3,7,7,3,3,3,3,3,3,3,3,4,4]
 let s={people:[],guest:'오늘의 주인공',speed:12,q:[['회식은 언제가 좋을까요?','점심','저녁',''],['다시 태어난다면?','문과','이과',''],['보고할 때 더 편한 방식은?','구두','문서',''],['딱 하나만 평생 무료라면?','커피','택시',''],['휴가를 보낼 곳은?','바다','산',''],['선물로 더 반가운 것은?','종이책','전자책','']],w:Array(20).fill(''),audio:true,draw:null},g=-1,q=0,shown=false,phase=0,timer,ctx,local=true
 try{let old=JSON.parse(localStorage.getItem('kyoboParty26b')||'{}');for(let k of ['people','q','guest','audio'])if(k in old)s[k]=old[k];Object.assign(s,JSON.parse(localStorage.getItem(key)||'{}'))}catch{}
 const sample='김가람 이나린 박도윤 최여름 정하늘 강시온 윤서우 조다온 임채원 한바다 오민재 서지유 신하람 권나래 황보람 안해준 송예린 전이안 고은솔 문태오 손지안 양우주 배수현 백유나 허지호 유세아 남도하 홍서진 노단비 심한결'.split(' ')
 if(!s.people.length&&!s.w.some(Boolean))s.people=sample.slice()
+if(s.revealed?.length===4){let [a,b,c,d]=s.revealed;s.revealed=[a,b,b,c,d];s.draw=null}
 s.revealed??=slots.map(a=>a.every(j=>!!s.w[j]))
-const demo=()=>s.people.join()==sample.join(),done=i=>slots[i].every(j=>!!s.w[j]),visible=i=>done(i)&&s.revealed[i],label=(i,j)=>i==2?(j===0?'우승':'준우승'):i==3?'우승자 '+(slots[i].indexOf(j)+1):i===0?(slots[i].indexOf(j)+1)+'위':'당첨자 '+(slots[i].indexOf(j)+1)
+const demo=()=>s.people.join()==sample.join(),done=i=>slots[i].every(j=>!!s.w[j]),visible=i=>done(i)&&s.revealed[i],label=(i,j)=>i==3?(j===0?'우승':'준우승'):i==4?'우승자 '+(slots[i].indexOf(j)+1):i===0?(slots[i].indexOf(j)+1)+'위':'당첨자 '+(slots[i].indexOf(j)+1)
 let endTimer,watchState=0
 function stopClock(){clearInterval(timer);clearTimeout(endTimer)}
 if(s.draw&&!s.draw.allAtOnce)s.draw=null
-function rule(){return s.unique?'1~3라운드는 앞선 당첨자를 제외하고 마지막은 전원 참여합니다.':'모든 게임을 전원이 함께 시작합니다. 같은 게임에서는 한 번만 당첨됩니다.'}
+function rule(){return s.unique?'1~4라운드는 앞선 당첨자를 제외하고 마지막은 전원 참여합니다.':'모든 게임을 전원이 함께 시작합니다. 같은 게임에서는 한 번만 당첨됩니다.'}
 function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch{local=false}$('sound').innerHTML='<svg width=21 height=21 viewBox="0 0 24 24" fill="white"><path d="M2 9H7L13 4V20L7 15H2Z"/><path stroke="white" stroke-width="2" fill="none" d="'+(s.audio?'M16 8Q20 12 16 16M19 5Q26 12 19 19':'M16 9L22 15M16 15L22 9')+'"/></svg>'}
 function tone(f,d=.12){if(!s.audio)return;try{ctx??=new AudioContext();ctx.resume();let o=ctx.createOscillator(),v=ctx.createGain();o.type='triangle';o.frequency.value=f;v.gain.value=.13;v.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+d);o.connect(v).connect(ctx.destination);o.start();o.stop(ctx.currentTime+d)}catch{}}
 async function full(){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{alert('브라우저 전체 화면 기능(F11)을 이용해 주세요.')}}
@@ -43,8 +51,8 @@ function icon(i){return '<span class=present aria-hidden=true style="background-
 function gallery(){
 return items.map((v,i)=>'<div class=row>'+icon(i)+'<span style="flex:1">'+v+'</span> × '+prizes.filter(p=>p===i).length+'</div>').join('')
 }
-function guide(){modal('게임 안내','<div class=scroll><table style="width:100%;text-align:left;border-spacing:10px 18px;line-height:1.5"><tr><th>게임</th><th>진행 방법</th><th>경품</th></tr>'+names.map((n,i)=>'<tr><td style="color:'+colors[i]+'">'+n+'</td><td>'+['다 함께 시작하고 각자 화면을 가린 채 스톱워치를 멈춥니다. 10초에 가까운 4명이 당첨됩니다.','한 사다리에서 12개 경로를 동시에 공개해 12명을 뽑습니다.','환송 주인공의 취향을 O/X로 맞힙니다. 최후의 1인이 우승, 마지막 탈락자가 준우승입니다. 동점은 가위바위보로 정합니다.','팀장님을 이긴 사람만 남습니다. 마지막 두 명이 함께 우승합니다. 한 명만 남으면 직전 탈락자끼리 한 자리를 겨룹니다.'][i]+'</td><td>'+(visible(i)?summary(i):'비공개 · '+slots[i].length+'명')+'</td></tr>').join('')+'</table></div><p>'+rule()+'</p>')}
-function home(){stopClock();g=-1;save();let next=slots.findIndex((a,i)=>!visible(i));app.innerHTML='<div id=lobby><div><h1><span style="display:block;font-size:.32em;line-height:1.9;letter-spacing:.01em;color:#ffdf64;text-shadow:none;-webkit-text-stroke:0;transform:skew(5deg)">✦ 2026 e커머스영업팀 ✦</span><em>LUCKY</em> DRAW</h1></div><div class=deck>'+names.map((n,i)=>'<button class=card style="--c:'+colors[i]+'" onclick="game('+i+')"><span class=tag>ROUND 0'+(i+1)+'</span>'+art([1,3,0,2][i])+'<h3>'+n+'</h3><div class=sub>'+(visible(i)?'✓ 경품 공개 완료':done(i)?'경품 공개 대기':'당첨 '+slots[i].length+'명 · 경품은 비밀')+'</div></button>').join('')+'</div><div>'+btn(next==-1?'결과 보기':next?'이어서 진행':'추첨 시작',next==-1?'awards()':'game('+next+')','go')+'<footer>'+btn('참석 확인 · '+(demo()?'가명 ':'')+s.people.length+'명','attendance()')+btn('게임 안내','guide()')+'  │  경품 '+s.w.filter(Boolean).length+' / 20개 선정 '+(!local?' · 저장 불가':'')+'</footer></div></div>'}
+function guide(){modal('게임 안내','<div class=scroll><table style="width:100%;text-align:left;border-spacing:10px 18px;line-height:1.5"><tr><th>게임</th><th>진행 방법</th><th>경품</th></tr>'+names.map((n,i)=>'<tr><td style="color:'+colors[i]+'">'+n+'</td><td>'+['다 함께 시작하고 각자 화면을 가린 채 스톱워치를 멈춥니다. 10초에 가까운 4명이 당첨됩니다.','한 사다리에서 6개 경로를 동시에 공개해 6명을 뽑습니다.','이름이 붙은 공이 동시에 출발합니다. 결승선을 먼저 통과한 6명이 당첨됩니다.','환송 주인공의 취향을 O/X로 맞힙니다. 최후의 1인이 우승, 마지막 탈락자가 준우승입니다. 동점은 가위바위보로 정합니다.','팀장님을 이긴 사람만 남습니다. 마지막 두 명이 함께 우승합니다. 한 명만 남으면 직전 탈락자끼리 한 자리를 겨룹니다.'][i]+'</td><td>'+(visible(i)?summary(i):'비공개 · '+slots[i].length+'명')+'</td></tr>').join('')+'</table></div><p>'+rule()+'</p>')}
+function home(){stopClock();g=-1;save();let next=slots.findIndex((a,i)=>!visible(i));app.innerHTML='<div id=lobby><div><h1><span style="display:block;font-size:.32em;line-height:1.9;letter-spacing:.01em;color:#ffdf64;text-shadow:none;-webkit-text-stroke:0;transform:skew(5deg)">✦ 2026 e커머스영업팀 ✦</span><em>LUCKY</em> DRAW</h1></div><div class=deck>'+names.map((n,i)=>'<button class=card style="--c:'+colors[i]+'" onclick="game('+i+')"><span class=tag>ROUND 0'+(i+1)+'</span>'+(i===2?marbleArt():art([1,3,0,0,2][i]))+'<h3>'+n+'</h3><div class=sub>'+(visible(i)?'✓ 경품 공개 완료':done(i)?'경품 공개 대기':'당첨 '+slots[i].length+'명 · 경품은 비밀')+'</div></button>').join('')+'</div><div>'+btn(next==-1?'결과 보기':next?'이어서 진행':'추첨 시작',next==-1?'awards()':'game('+next+')','go')+'<footer>'+btn('참석 확인 · '+(demo()?'가명 ':'')+s.people.length+'명','attendance()')+btn('게임 안내','guide()')+'  │  경품 '+s.w.filter(Boolean).length+' / 20개 선정 '+(!local?' · 저장 불가':'')+'</footer></div></div>'}
 function modal(title,html){pop.innerHTML='<div class=row style="justify-content:space-between"><h3>'+title+'</h3>'+btn('닫기','pop.close()')+'</div>'+html+'<div id=err></div>';pop.showModal();pop.scrollTop=0}
 function error(t){$('err').textContent=t;pop.scrollTop=pop.scrollHeight}
 function fillRoster(use){$('people').value=use?sample.join('\n'):'';$('people').focus()}
@@ -54,7 +62,7 @@ function draft(){return parseRoster($('people').value)}
 function checkNames(){
 $('checks').innerHTML=draft().map((n,i)=>'<label><input type=checkbox '+(omitted.has(n)?'':'checked')+' onchange="toggleName('+i+',this.checked)">'+esc(n)+'</label>').join('')
 let all=draft(),n=all.filter(a=>!omitted.has(a)).length
-$('tally').textContent='참석 '+n+'명 / 전체 '+all.length+'명'+(n<(s.unique?18:12)?' · 최소 '+(s.unique?18:12)+'명 필요':'')
+$('tally').textContent='참석 '+n+'명 / 전체 '+all.length+'명'+(n<(s.unique?18:6)?' · 최소 '+(s.unique?18:6)+'명 필요':'')
 }
 function toggleName(i,yes){let name=draft()[i];if(yes)omitted.delete(name);else omitted.add(name);checkNames()}
 async function loadList(file){if(!file)return;let t=await file.text();if(!t.trim()||/[<>]/.test(t))return error('이름만 담긴 텍스트 파일을 선택해 주세요.');$('people').value=t;omitted.clear();checkNames()}
@@ -63,26 +71,26 @@ omitted=new Set((s.roster||s.people).filter(a=>!s.people.includes(a)))
 modal('참석 확인','<div id=tally></div><p class=muted>불참자의 체크를 해제하세요. 다시 체크하면 추첨에 복귀합니다.</p><details '+(demo()?'open':'')+'><summary>명단 불러오기 · 직접 수정</summary><p class=muted>TXT를 선택하거나 이름을 공백, 쉼표, 줄바꿈으로 구분해 붙여 넣으세요. 명단은 이 브라우저에 저장됩니다.</p><input id=listfile type=file accept=".txt,text/plain" onchange="loadList(this.files[0])"><textarea id=people oninput="checkNames()">'+esc((s.roster||s.people).join('\n'))+'</textarea>'+btn('기본 명단 복원','fillRoster(true);omitted.clear();checkNames()')+'</details><div id=checks></div><div class=row>'+btn('참석자 저장','update(true)','go')+'</div>')
 checkNames()
 }
-function setup(){modal('진행 설정','<p class=muted>정답이 보일 수 있으니 화면을 연결하기 전에 설정하세요. 이 브라우저에만 저장됩니다.</p><label>전체 명단 · 불참자는 첫 화면의 참석 확인에서 제외하세요</label><textarea id=people placeholder="동명이인은 파트명을 붙여 구분하세요.">'+esc((s.roster||s.people).join('\n'))+'</textarea><div class=row>'+btn('가명 30명 채우기','fillRoster(true)')+btn('명단 비우기','fillRoster(false)')+'</div><label>환송 주인공</label><input id=guest value="'+esc(s.guest)+'"><label>사다리 이동 시간</label><select id=speed>'+[8,12,16,20].map(v=>'<option value="'+v+'" '+(v==s.speed?'selected':'')+'>'+v+'초</option>').join('')+'</select><label>게임 참여 방식</label><select id=policy><option value="all">매 게임 전원 참여</option><option value="once" '+(s.unique?'selected':'')+'>1~3라운드 중복 당첨 제외</option></select><p class=muted>전원 참여는 최소 12명, 중복 제외는 최소 18명이 필요합니다. 마지막 게임은 모두 참여합니다.</p><details><summary>진행자용 경품 미리보기</summary>'+gallery()+'</details><hr><h3>취향 퀴즈</h3><p class=muted>왼쪽 선택지는 O, 오른쪽은 X입니다. 처음 3개는 기본 문제, 나머지는 예비 문제예요. 빈 질문은 건너뜁니다.</p>'+s.q.map(([t,a,b,r],i)=>'<label>'+(i<3?'기본 ':'예비 ')+(i%3+1)+'</label><input id=t'+i+' value="'+esc(t)+'"><div class=row><input id=a'+i+' value="'+esc(a)+'" placeholder="O"><input id=b'+i+' value="'+esc(b)+'" placeholder="X"><select id=r'+i+'><option value="">현장 선택</option><option '+(r=='A'?'selected':'')+' value=A>O</option><option '+(r=='B'?'selected':'')+' value=B>X</option></select></div>').join('')+'<hr><div class=row>'+btn('저장하기','update()','go')+'</div>')}
-function update(mode=false){let roster=draft(),excluded=mode?omitted:new Set((s.roster||s.people).filter(n=>!s.people.includes(n))),people=roster.filter(n=>!excluded.has(n)),qs=mode?s.q:s.q.map((_,i)=>[...'tabr'].map(k=>$(k+i).value.trim()));if(!people.length)return error('참가자 명단을 입력해 주세요.');if(new Set(roster).size!=roster.length)return error('이름이 겹쳐요. 파트명을 붙여 주세요.');if(qs.some(([t,a,b])=>t&&(!a||!b))||!qs.some(a=>a[0]))return error('질문과 두 선택지를 한 세트 이상 입력하세요.');if(s.w.some(n=>n&&!people.includes(n))){if(!confirm('명단에서 빠진 당첨자가 있습니다. 기존 당첨 기록과 점수를 초기화하고 명단을 바꿀까요?'))return;s.w.fill('');s.revealed.fill(false);s.draw=null;}if(people.join('\n')!=s.people.join('\n')){if(s.draw&&!confirm('명단을 바꾸면 공개 전 사다리가 초기화됩니다. 계속할까요?'))return;s.draw=null;s.times={}}let unique=mode?s.unique:$('policy').value==='once';if(!!unique!==!!s.unique){let wins=slots.slice(0,3).flat().map(i=>s.w[i]).filter(Boolean);if(unique&&new Set(wins).size!==wins.length)return error('중복 당첨 기록이 있습니다. 진행 기록 초기화 후 변경해 주세요.');s.draw=null}Object.assign(s,{unique,people,roster,q:qs,guest:mode?s.guest:($('guest').value.trim()||'오늘의 주인공'),speed:mode?s.speed:Number($('speed').value)});save();pop.close();g<0?home():game(g)}
+function setup(){modal('진행 설정','<p class=muted>정답이 보일 수 있으니 화면을 연결하기 전에 설정하세요. 이 브라우저에만 저장됩니다.</p><label>전체 명단 · 불참자는 첫 화면의 참석 확인에서 제외하세요</label><textarea id=people placeholder="동명이인은 파트명을 붙여 구분하세요.">'+esc((s.roster||s.people).join('\n'))+'</textarea><div class=row>'+btn('가명 30명 채우기','fillRoster(true)')+btn('명단 비우기','fillRoster(false)')+'</div><label>환송 주인공</label><input id=guest value="'+esc(s.guest)+'"><label>사다리 이동 시간</label><select id=speed>'+[8,12,16,20].map(v=>'<option value="'+v+'" '+(v==s.speed?'selected':'')+'>'+v+'초</option>').join('')+'</select><label>게임 참여 방식</label><select id=policy><option value="all">매 게임 전원 참여</option><option value="once" '+(s.unique?'selected':'')+'>1~4라운드 중복 당첨 제외</option></select><p class=muted>전원 참여는 최소 6명, 중복 제외는 최소 18명이 필요합니다. 마지막 게임은 모두 참여합니다.</p><details><summary>진행자용 경품 미리보기</summary>'+gallery()+'</details><hr><h3>취향 퀴즈</h3><p class=muted>왼쪽 선택지는 O, 오른쪽은 X입니다. 처음 3개는 기본 문제, 나머지는 예비 문제예요. 빈 질문은 건너뜁니다.</p>'+s.q.map(([t,a,b,r],i)=>'<label>'+(i<3?'기본 ':'예비 ')+(i%3+1)+'</label><input id=t'+i+' value="'+esc(t)+'"><div class=row><input id=a'+i+' value="'+esc(a)+'" placeholder="O"><input id=b'+i+' value="'+esc(b)+'" placeholder="X"><select id=r'+i+'><option value="">현장 선택</option><option '+(r=='A'?'selected':'')+' value=A>O</option><option '+(r=='B'?'selected':'')+' value=B>X</option></select></div>').join('')+'<hr><div class=row>'+btn('저장하기','update()','go')+'</div>')}
+function update(mode=false){let roster=draft(),excluded=mode?omitted:new Set((s.roster||s.people).filter(n=>!s.people.includes(n))),people=roster.filter(n=>!excluded.has(n)),qs=mode?s.q:s.q.map((_,i)=>[...'tabr'].map(k=>$(k+i).value.trim()));if(!people.length)return error('참가자 명단을 입력해 주세요.');if(new Set(roster).size!=roster.length)return error('이름이 겹쳐요. 파트명을 붙여 주세요.');if(qs.some(([t,a,b])=>t&&(!a||!b))||!qs.some(a=>a[0]))return error('질문과 두 선택지를 한 세트 이상 입력하세요.');if(s.w.some(n=>n&&!people.includes(n))){if(!confirm('명단에서 빠진 당첨자가 있습니다. 기존 당첨 기록과 점수를 초기화하고 명단을 바꿀까요?'))return;s.w.fill('');s.revealed.fill(false);s.draw=null;}if(people.join('\n')!=s.people.join('\n')){if(s.draw&&!confirm('명단을 바꾸면 공개 전 사다리가 초기화됩니다. 계속할까요?'))return;s.draw=null;s.times={}}let unique=mode?s.unique:$('policy').value==='once';if(!!unique!==!!s.unique){let wins=slots.slice(0,4).flat().map(i=>s.w[i]).filter(Boolean);if(unique&&new Set(wins).size!==wins.length)return error('중복 당첨 기록이 있습니다. 진행 기록 초기화 후 변경해 주세요.');s.draw=null}Object.assign(s,{unique,people,roster,q:qs,guest:mode?s.guest:($('guest').value.trim()||'오늘의 주인공'),speed:mode?s.speed:Number($('speed').value)});save();pop.close();g<0?home():game(g)}
 function awards(){modal('당첨 현황 · '+s.w.filter(Boolean).length+'/20','<p>각 게임이 끝나면 경품을 공개합니다.</p>'+slots.map((a,i)=>'<hr><b style="color:'+colors[i]+'">'+names[i]+'</b>'+a.map(j=>'<div class=row><span style="flex:1">'+(visible(i)?gift(j):label(i,j))+'</span><b class=win>'+esc(s.w[j]||'미정')+'</b>'+(s.w[j]?btn('취소','undo('+j+')'):'')+'</div>').join('')).join('')+'<hr>'+btn('진행 기록 초기화','undo(-1)')+'<p class=muted>참가자 명단과 퀴즈 설정은 유지됩니다.</p>')}
-function undo(i){if(!confirm(i<0?'당첨자와 기록을 모두 지우시겠어요?':'당첨을 취소할까요?'))return;if(i<0){s.w.fill('');s.times={};s.revealed.fill(false)}else{s.w[i]='';s.revealed[slots.findIndex(a=>a.includes(i))]=false}if(!slots[3].includes(i))s.draw=null;save();pop.close();home();awards()}
+function undo(i){if(!confirm(i<0?'당첨자와 기록을 모두 지우시겠어요?':'당첨을 취소할까요?'))return;if(i<0){s.w.fill('');s.times={};s.revealed.fill(false)}else{s.w[i]='';s.revealed[slots.findIndex(a=>a.includes(i))]=false}if(!slots[4].includes(i))s.draw=null;save();pop.close();home();awards()}
 function game(i){stopClock();watchState=0;g=i;q=0;phase=0;shown=false;tone(440);render()}
 function render(){
 let complete=done(g)
-app.innerHTML='<div class=label>ROUND 0'+(g+1)+' / 04</div><h2 style="color:'+colors[g]+'">'+names[g]+'</h2><section id=board></section><div id=picks class=row></div><footer>'+btn('추첨 목록','home()')+' │ '+btn('참석 확인 · '+(demo()?'가명 ':'')+s.people.length+'명','attendance()')+(complete&&!visible(g)?'':' │ '+(g<3?btn('다음 순서','game('+(g+1)+')'):btn('전체 결과','awards()')))+'</footer>'
+app.innerHTML='<div class=label>ROUND 0'+(g+1)+' / 05</div><h2 style="color:'+colors[g]+'">'+names[g]+'</h2><section id=board></section><div id=picks class=row></div><footer>'+btn('추첨 목록','home()')+' │ '+btn('참석 확인 · '+(demo()?'가명 ':'')+s.people.length+'명','attendance()')+(complete&&!visible(g)?'':' │ '+(g<4?btn('다음 순서','game('+(g+1)+')'):btn('전체 결과','awards()')))+'</footer>'
 if(complete){
 let show=visible(g)
 let groups=slots[g].map(j=>[j])
-if(g===1)groups=show?[slots[1].slice(0,10),slots[1].slice(10)]:[slots[1]]
-board().innerHTML='<div class=label>'+(show?'✦ 축하합니다 ✦':'당첨자 확정')+'</div><div class="rewards '+(g===1?'many':'')+'">'+groups.map((a,k)=>'<div class="reward burst" style="animation-delay:'+k*.12+'s">'+icon(show?prizes[a[0]]:8)+(show?'<b>'+gift(a[0])+'</b>':'')+(g===1?'':'<small>'+label(g,a[0])+'</small>')+'<div class=row>'+a.map(j=>'<span>'+esc(s.w[j])+'</span>').join('')+'</div></div>').join('')+'</div>'+btn(show?'다시 축하하기':'경품 공개','unbox()','go')
+if(g===1||g===2)groups=show?[...new Set(slots[g].map(j=>prizes[j]))].map(v=>slots[g].filter(j=>prizes[j]===v)):[slots[g]]
+board().innerHTML='<div class=label>'+(show?'✦ 축하합니다 ✦':'당첨자 확정')+'</div><div class="rewards '+(g===1||g===2?'many':'')+'">'+groups.map((a,k)=>'<div class="reward burst" style="animation-delay:'+k*.12+'s">'+icon(show?prizes[a[0]]:8)+(show?'<b>'+gift(a[0])+'</b>':'')+(g===1||g===2?'':'<small>'+label(g,a[0])+'</small>')+'<div class=row>'+a.map(j=>'<span>'+esc(s.w[j])+'</span>').join('')+'</div></div>').join('')+'</div>'+btn(show?'다시 축하하기':'경품 공개','unbox()','go')
 return}
 $('picks').innerHTML=slots[g].map(i=>s.w[i]?'<span class=chip>'+label(g,i)+' · '+esc(s.w[i])+'</span>':g!==0?'':btn(label(g,i)+' 등록','give('+i+')')).join('')
-;[watch,ladder,quiz,rps][g]()}
+;[watch,ladder,pinball,quiz,rps][g]()}
 function unbox(){if(!done(g))return;s.revealed[g]=true;save();render();cheer()}
-function eligible(i){let used=(s.unique&&!slots[3].includes(i)?slots.slice(0,3).flat():slots.find(a=>a.includes(i))).map(j=>s.w[j]);return s.people.filter(n=>!used.includes(n))}
+function eligible(i){let used=(s.unique&&!slots[4].includes(i)?slots.slice(0,4).flat():slots.find(a=>a.includes(i))).map(j=>s.w[j]);return s.people.filter(n=>!used.includes(n))}
 function give(i){if(!s.people.length)return setup();modal(label(g,i)+' 등록','<p>현장에서 결정된 당첨자를 선택하세요. '+rule()+'</p><div class=row style="flex-wrap:wrap">'+(eligible(i).map(n=>btn(esc(n),'award('+i+','+s.people.indexOf(n)+')')).join('')||'남은 후보가 없습니다.')+'</div>')}
-function award(i,k){stopClock();if(s.w[i]||!eligible(i).includes(s.people[k]))return;s.w[i]=s.people[k];if(!slots[3].includes(i))s.draw=null;save();pop.close();render();if(done(g)){tone(740);return}tone(660);modal('★ 당첨자 등록','<div style="text-align:center"><div class=big>'+esc(s.w[i])+'</div><h3>'+label(g,i)+'</h3><p>'+btn('확인','pop.close()','go')+'</p></div>')}
+function award(i,k){stopClock();if(s.w[i]||!eligible(i).includes(s.people[k]))return;s.w[i]=s.people[k];if(!slots[4].includes(i))s.draw=null;save();pop.close();render();if(done(g)){tone(740);return}tone(660);modal('★ 당첨자 등록','<div style="text-align:center"><div class=big>'+esc(s.w[i])+'</div><h3>'+label(g,i)+'</h3><p>'+btn('확인','pop.close()','go')+'</p></div>')}
 const board=()=>$('board')
 function quiz(){
 if(s.w[0]||s.w[4]){
@@ -108,10 +116,10 @@ endTimer=setTimeout(finishWatch,15000)
 timer=setTimeout(()=>{board().innerHTML='<div class=big>도전 중</div><p>멈춘 분은 조용히 기다려 주세요.</p>'+btn('진행자 종료','finishWatch()')},1000)
 }beat()}
 function finishWatch(){stopClock();watchState=2;render();tone(880,.3);setTimeout(()=>tone(660,.45),210)}
-function records(){if(!s.people.length)return setup();modal('10초 기록표','<p>초 단위로 입력하세요. 상위 후보만 입력해도 됩니다. </p><div class=row><select id=who>'+s.people.map((n,k)=>(!s.unique||!slots[1].concat(slots[2]).map(i=>s.w[i]).includes(n))?'<option value="'+k+'">'+esc(n)+'</option>':'').join('')+'</select><input id=sec type=number step=.01 min=0 placeholder="9.98">'+btn('등록','record()')+'</div><div id=ranks></div>');rank()}
+function records(){if(!s.people.length)return setup();modal('10초 기록표','<p>초 단위로 입력하세요. 상위 후보만 입력해도 됩니다. </p><div class=row><select id=who>'+s.people.map((n,k)=>(!s.unique||!slots[1].concat(slots[2],slots[3]).map(i=>s.w[i]).includes(n))?'<option value="'+k+'">'+esc(n)+'</option>':'').join('')+'</select><input id=sec type=number step=.01 min=0 placeholder="9.98">'+btn('등록','record()')+'</div><div id=ranks></div>');rank()}
 function record(){let v=$('sec').value;if(!v||+v<=0||!$('who').value)return error('이름과 유효한 초를 입력해 주세요.');s.times??={};s.times[$('who').value]=Math.round(+v*100);save();$('sec').value='';$('err').textContent='';rank()}
-function rank(){let arr=Object.entries(s.times||{}).filter(([k])=>!s.unique||!slots[1].concat(slots[2]).map(i=>s.w[i]).includes(s.people[k])).sort((a,b)=>Math.abs(a[1]-1000)-Math.abs(b[1]-1000));$('ranks').innerHTML=arr.map(([k,v],i)=>'<div class=row><span style="flex:1">'+(arr.findIndex(e=>Math.abs(e[1]-1000)==Math.abs(v-1000))+1)+'위 '+esc(s.people[k])+'</span>'+(v/100).toFixed(2)+'초 (±'+(Math.abs(v-1000)/100).toFixed(2)+') '+btn('삭제','delete s.times['+k+'];save();rank()')+'</div>').join('')}
-function rps(){let i=slots[3].find(j=>!s.w[j]),first=s.w[8]||s.w[9]
+function rank(){let arr=Object.entries(s.times||{}).filter(([k])=>!s.unique||!slots[1].concat(slots[2],slots[3]).map(i=>s.w[i]).includes(s.people[k])).sort((a,b)=>Math.abs(a[1]-1000)-Math.abs(b[1]-1000));$('ranks').innerHTML=arr.map(([k,v],i)=>'<div class=row><span style="flex:1">'+(arr.findIndex(e=>Math.abs(e[1]-1000)==Math.abs(v-1000))+1)+'위 '+esc(s.people[k])+'</span>'+(v/100).toFixed(2)+'초 (±'+(Math.abs(v-1000)/100).toFixed(2)+') '+btn('삭제','delete s.times['+k+'];save();rank()')+'</div>').join('')}
+function rps(){let i=slots[4].find(j=>!s.w[j]),first=s.w[8]||s.w[9]
 board().innerHTML='<div class=label>전원 참여 · 공동 우승 2명</div><h3>팀장님에게 이긴 분만 남아 주세요!</h3><p>비기거나 지면 앉아 주세요. 모두 탈락하면 직전 참가자끼리 다시 대결합니다.</p><div class=big id=count>'+(phase?'제'+phase+'라운드':'가위 바위 보!')+'</div><div class=row>'+btn(phase?'다음 대결':'대결 시작','countdown(true)','go')+(phase?btn('직전 대결 재시도','phase--;countdown(true)'):'')+'</div><p>두 명이 남으면 종료! 한 명만 남으면 직전 탈락자끼리 나머지 한 자리를 겨룹니다.</p>'+btn(first?'두 번째 우승자 등록':'첫 번째 우승자 등록','give('+i+')')}
 function countdown(){stopClock();phase++;let a=['가위','바위','보!'],i=0;board().querySelectorAll('button').forEach(b=>b.disabled=true);function tick(){if(i==a.length){stopClock();rps();return}$('count').textContent=a[i++];tone(i==a.length?900:440)}tick();timer=setInterval(tick,780)}
 function rand(n){let a=new Uint32Array(1);crypto.getRandomValues(a);return Math.floor(a[0]/4294967296*n)}
@@ -124,7 +132,7 @@ let d=makeDraw(n);d.allAtOnce=true;d.starts=slots[1].filter(j=>!s.w[j]).map(()=>
 s.draw=d;save();ladder()
 }
 function ladder(){
-let a=eligible(3),n=a.length,remaining=slots[1].filter(j=>!s.w[j]),num=12-remaining.length
+let a=eligible(3),n=a.length,remaining=slots[1].filter(j=>!s.w[j]),num=6-remaining.length
 if(n<remaining.length){board().innerHTML='<p>추첨에 '+(remaining.length-n)+'명이 더 필요합니다. 참석자와 참여 방식을 확인하세요.</p>'+btn('참석 확인','attendance()');return}
 let d=s.draw,heading='<div class=label>'+n+'명 참여 · '+remaining.length+'명 동시 추첨</div>'
 if(!d){board().innerHTML=heading+'<p>한 번에 모든 당첨 경로를 공개합니다.</p><div class=row>'+a.map(v=>'<span class=chip>'+esc(v)+'</span>').join('')+'</div>'+btn('사다리 만들기','newLadder()','go');return}
@@ -150,6 +158,132 @@ $('picks').innerHTML=''
 }
 requestAnimationFrame(frame)
 }
+
+function marbleArt(){return '<svg class="art" viewBox="0 0 120 90" shape-rendering="crispEdges"><path fill="#fff" d="M9 8h5v7h7v5h-7v7H9v-7H2v-5h7zM99 47h5v7h7v5h-7v7h-5v-7h-7v-5h7zM87 8h6v6h-6z"/><path fill="#121735" d="M43 6h30v6h10v9h6v27h-6v9H73v6H43v-6H33v-9h-6V21h6v-9h10zM17 55h12v6h13v6h11v12H41v-6H28v-6H17zM63 80V68h12v-6h12v-6h12v12H87v6H75v6z"/><path fill="#7292ff" d="M43 12h30v6h9v30h-9v8H43v-8H33V21h10z"/><path fill="#b4faff" d="M43 12h25v6h6v18H63v8H43v-6H33V23h10z"/><path fill="white" d="M45 17h16v6H49v10H39V23h6z"/><path stroke="#ff5680" stroke-width="5" d="m20 60 30 14m17 0 28-14"/></svg>'}
+let race
+function course(roster){
+let pool=roster.slice(),balls=[],pins=[],arms=[],seed=rand(100000)/10000,cols=Math.min(10,Math.ceil(pool.length/3)),N=pool.length
+for(let i=0;i<N;i++){
+let row=Math.floor(i/cols),num=Math.min(cols,N-row*cols)
+balls.push({name:pool.splice(rand(pool.length),1)[0],x:(i%cols+.5)*900/num,y:45+row*52,vx:rand(161)-80,vy:0,color:ink[i%ink.length],end:false})
+}
+for(let row=0;row<13;row++){
+let y=230+row*108
+if(row%4===2){for(let x of [160,450,740])arms.push({x,y,w:row%3?74:89,rate:(x===450?-1:1)*(1.05+rand(40)/100),phase:seed+row+x/140});continue}
+let n=row%2?7:6
+for(let i=0;i<n;i++)pins.push({x:(i+.5)*900/n+rand(25)-12,y:y+rand(23)-11,r:row%3===0&&i%2?27:14,c:row%3===0&&i%2?'#ff6d9c':'#56e6ec',lit:-1})
+}
+return {balls,pins,arms,t:0,goal:1650,results:[],camera:0,phase:'ready',boost:1}
+}
+function physics(m,dt){
+m.t+=dt
+for(let a of m.arms){a.dx=Math.cos(a.phase+a.rate*m.t);a.dy=Math.sin(a.phase+a.rate*m.t)}
+let hits=[]
+function bounce(b,x,y,r,vx,vy,e){
+let dx=b.x-x,dy=b.y-y,rr=12+r,d=dx*dx+dy*dy
+if(d>=rr*rr)return false
+d=Math.sqrt(d)||.001;dx/=d;dy/=d;b.x+=dx*(rr-d);b.y+=dy*(rr-d)
+let vel=(b.vx-vx)*dx+(b.vy-vy)*dy
+if(vel<0){b.vx-=(1+e)*vel*dx;b.vy-=(1+e)*vel*dy}
+return true}
+for(let i=0;i<m.balls.length;i++){
+let b=m.balls[i];if(b.end)continue
+let start=b.y
+b.vy=Math.min(335,b.vy+350*dt);b.vx*=1-.35*dt
+b.x+=b.vx*dt;b.y+=b.vy*dt
+if(b.y<16){b.y=16;b.vy=Math.abs(b.vy)}
+for(let p of m.pins)if(Math.abs(p.y-b.y)<40&&bounce(b,p.x,p.y,p.r,0,0,p.r>20?.87:.62))p.lit=m.t
+for(let a of m.arms){
+if(Math.abs(a.y-b.y)>115)continue
+let u=Math.max(-a.w,Math.min(a.w,(b.x-a.x)*a.dx+(b.y-a.y)*a.dy))
+bounce(b,a.x+a.dx*u,a.y+a.dy*u,10,-a.dy*u*a.rate,a.dx*u*a.rate,.75)
+}
+for(let j=0;j<i;j++){
+let c=m.balls[j];if(c.end)continue
+let dx=b.x-c.x,dy=b.y-c.y,d=dx*dx+dy*dy;if(d>=576)continue
+d=Math.sqrt(d)||.001;dx/=d;dy/=d;let shift=(24-d)*.5
+b.x+=shift*dx;b.y+=shift*dy;c.x-=shift*dx;c.y-=shift*dy
+let h=.9*((b.vx-c.vx)*dx+(b.vy-c.vy)*dy)
+if(h<0){b.vx-=h*dx;b.vy-=h*dy;c.vx+=h*dx;c.vy+=h*dy}
+}
+if(b.x<20||b.x>880){b.x=Math.max(20,Math.min(880,b.x));b.vx=(b.x==20?1:-1)*Math.abs(b.vx)*.82}
+if(b.y>=m.goal){b.end=true;hits.push({b,f:(m.goal-start)/Math.max(.001,b.y-start)})}
+}
+for(let h of hits.sort((a,b)=>a.f-b.f))m.results.push(h.b)
+}
+function paintRace(m){
+let c=$('marbles'),x=c.getContext('2d'),H=540
+x.setTransform(2,0,0,2,0,0)
+let y0=m.camera
+x.fillStyle='#0b0f2b';x.fillRect(0,0,900,H);x.save();x.translate(0,-y0)
+function line(a,b,c,d,w,col){x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.lineWidth=w;x.strokeStyle=col;x.lineCap='round';x.stroke()}
+function circle(a,b,r,col){x.fillStyle=col;x.beginPath();x.arc(a,b,r,0,Math.PI*2);x.fill()}
+for(let y=0;y<1750;y+=32)for(let a=16;a<900;a+=32)x.fillStyle='#232850',x.fillRect(a,y,2,2)
+for(let a of [5,895])line(a,0,a,1750,6,'#8064df')
+for(let p of m.pins){
+if(p.y<y0-40||p.y>y0+H+40)continue
+circle(p.x,p.y,p.r+4,'#242b59');circle(p.x,p.y,p.r,m.t-p.lit<.14?'white':p.c);circle(p.x,p.y,p.r-4,'#22234d');circle(p.x,p.y,p.r*.34,p.c)
+}
+for(let a of m.arms){
+let dx=a.w*(a.dx??Math.cos(a.phase)),dy=a.w*(a.dy??Math.sin(a.phase))
+line(a.x-dx,a.y-dy,a.x+dx,a.y+dy,22,'#b682ff');line(a.x-dx,a.y-dy,a.x+dx,a.y+dy,10,'#5a368e');circle(a.x,a.y,8,'#fff4cc')
+}
+x.textAlign='center';x.font='900 20px Arial'
+for(let i=0;i<75;i++)for(let j=0;j<2;j++){x.fillStyle=(i+j)%2?'#fff4b6':'#353360';x.fillRect(12*i,m.goal+12*j,12,12)}
+x.fillStyle='#ffdd64';x.fillText('F I N I S H',450,m.goal+49)
+if(m.phase==='ready')line(10,177,890,177,3,'#ffd555')
+let live=m.balls.filter(b=>!b.end&&b.y>y0-15&&b.y<y0+H+28)
+for(let b of live){
+circle(b.x,b.y,14,'#080a20');circle(b.x,b.y,12,b.color);circle(b.x-4,b.y-4,4,'white')
+}
+let boxes=[]
+for(let b of live.sort((a,b)=>b.y-a.y)){
+x.font='bold 16px Arial, sans-serif'
+let w=x.measureText(b.name).width+8,cx=Math.min(895-w/2,Math.max(w/2+5,b.x)),cy=b.y-20
+for(let dy of [-20,30,-43,52,-64,74]){
+let y=b.y+dy;if(y<y0+17||y>y0+H-3||boxes.some(v=>Math.abs(v.y-y)<19&&Math.abs(v.x-cx)<(w+v.w)/2))continue
+cy=y;break}
+boxes.push({x:cx,y:cy,w})
+if(Math.abs(cy-b.y)>30)line(b.x,b.y,cx,cy-6,1,b.color)
+x.fillStyle='#0c0c28df';x.fillRect(cx-w/2,cy-15,w,19);x.fillStyle=b.color;x.fillText(b.name,cx,cy)
+}
+x.restore()
+}
+function pinball(){
+let pending=slots[2].filter(i=>!s.w[i]),roster=eligible(pending[0])
+if(roster.length<pending.length){board().innerHTML='<p>추첨 가능한 참석자가 부족해요.</p>'+btn('참석 확인','attendance()');return}
+race=course(roster);let m=race;m.pending=pending
+board().innerHTML='<div class=arena><canvas id=marbles width=1800 height=1080 aria-label="참가자 핀볼 경기장"></canvas><aside><div id=pinInfo>'+roster.length+'명 동시 출발</div><h3>먼저 도착한 '+pending.length+'명</h3><div id=podium></div><div id=controls>'+btn('출발 위치 섞기','pinball()')+btn('출발','launch()','go')+'</div></aside></div>'
+podium(m);paintRace(m)
+}
+function podium(m){
+$('podium').innerHTML=m.pending.map((j,i)=>'<div><b>'+(i+1)+'</b><span style="color:'+(m.results[i]?.color||'#9c9fbf')+'">'+esc(m.results[i]?.name||'—')+'</span></div>').join('')
+}
+function launch(){
+let m=race;if(m.phase!=='ready')return
+m.phase='go';let c=$('marbles'),start=performance.now(),last=start,carry=0,prev=-1,known=0
+$('controls').innerHTML=btn('일시정지','pauseRace(this)')+btn('속도 1×','race.boost=race.boost===1?2:1;this.textContent="속도 "+race.boost+"×"')
+function frame(now){
+if(!c.isConnected||race!==m)return
+let delta=Math.max(0,Math.min(.08,(now-last)/1000));last=now
+if(m.paused||pop.open){start+=delta*1000;requestAnimationFrame(frame);return}
+let count=Math.max(0,3-Math.floor((now-start)/850))
+if(count!==prev){prev=count;tone(count?470:880);$('pinInfo').textContent=count?'출발까지 '+count:'레이스 진행 중'}
+if(count===0){
+carry+=delta*m.boost*.60
+while(carry>=1/120&&m.results.length<m.pending.length){physics(m,1/120);carry-=1/120}
+let target=Math.min(m.goal-480,Math.max(0,Math.max(...m.balls.map(b=>b.y))-355))
+m.camera+=Math.max(0,target-m.camera)*Math.min(1,delta*10)
+if(m.results.length!==known){known=m.results.length;podium(m);tone(520+known*80)}
+}
+paintRace(m)
+if(m.results.length<m.pending.length){requestAnimationFrame(frame);return}
+m.phase='end';m.pending.forEach((j,i)=>s.w[j]=m.results[i].name);s.draw=null;save();tone(1046,.55)
+$('pinInfo').textContent='도착 완료!';$('controls').innerHTML=btn('결과 보기','render()','go')
+}
+requestAnimationFrame(frame)
+}
+function pauseRace(b){race.paused=!race.paused;b.textContent=race.paused?'계속하기':'일시정지'}
 
 home()
 </script></html>
